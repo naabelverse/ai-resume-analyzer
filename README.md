@@ -78,7 +78,7 @@ drift.
 | Variable | Required | Default | Notes |
 | --- | --- | --- | --- |
 | `AI_PROVIDER` | No | `nvidia` | `nvidia` or `anthropic`. Selects the transport. |
-| `AI_MODEL` | No | `nvidia/nemotron-3-super-120b-a12b`; `claude-sonnet-5` when `AI_PROVIDER=anthropic` | Read from the environment at every call site. The per-provider defaults live in `lib/env.ts` and nowhere else. |
+| `AI_MODEL` | No | `nvidia/nemotron-3.5-super-vl-120b-a12b`; `claude-sonnet-5` when `AI_PROVIDER=anthropic` | Read from the environment at every call site. The per-provider defaults live in `lib/env.ts` and nowhere else. |
 | `ANTHROPIC_MODEL` | No | — | Legacy alias, predating `AI_MODEL`. Honoured only when `AI_PROVIDER=anthropic` and `AI_MODEL` is unset, so an older `.env.local` keeps working. Not in `.env.example`; use `AI_MODEL` instead. |
 | `NVIDIA_API_KEY` | With `nvidia` | — | Server-side only. Free from build.nvidia.com. |
 | `NVIDIA_BASE_URL` | No | `https://integrate.api.nvidia.com/v1` | Override only to point at a self-hosted NIM container. |
@@ -1651,7 +1651,11 @@ the `quality/` one, reused. The line to compare between two prompt versions is
 the last one in `eval-report.txt`. `EVAL_ONLY=design/strong` re-scores one
 case; `EVAL_RUNS=1` is a cheap look, not a verdict.
 
-Current result (nemotron-3-super): **in band 12/12, roles ranked 4/4.**
+Current result (nemotron-3.5-super-vl, 2027-01-02): **in band 11/12, roles
+ranked 4/4.** The miss is `finance/middling`, mean 71.0 against a ceiling of 70
+(runs 72, 70, 71). NVIDIA retired nemotron-3-super on 2026-10-03 and its calls
+now return 410; its last result was 12/12 and 4/4, and the notes below were
+measured on it.
 
 Getting there took three things, each worth knowing before touching this:
 
