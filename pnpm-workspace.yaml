@@ -11,10 +11,10 @@ overrides:
   # minimatch@10 allows ^5.0.8, but pnpm update stays on 5.0.9.
   "brace-expansion@^5": ^5.0.12
   # prisma pins 3.15.3 exactly; the app never loads the MySQL driver.
-  mysql2: ^3.23.1
+  mysql2: ^3.25.0
   # @vitejs/plugin-react and vitest ranges allow it, but the lock sat on 8.2.1.
   vite: ^8.2.4
   # @typescript-eslint/typescript-estree asks ^10.2.2; the fix is only in 11.
-  "minimatch@^10": ^11.0.1
+  "minimatch@^10": ^11.0.25
   # prisma pins 3.20.0 exactly (ReDoS in Schema.TemplateLiteral).
   effect: ^3.22.1
