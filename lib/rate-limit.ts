@@ -9,12 +9,13 @@ import "server-only";
  *      globally. It raises the cost of casual abuse; it is not a security
  *      control, and pretending otherwise would be the mistake.
  *   2. It trusts `x-forwarded-for`, which a client can forge unless something
- *      trustworthy sits in front. Behind Vercel or any normal reverse proxy
- *      that header is rewritten and safe to use. Directly exposed, it is not.
+ *      trustworthy sits in front. Behind Railway's proxy, or any normal
+ *      reverse proxy, that header is rewritten and safe to use. Directly
+ *      exposed, it is not.
  *
- * The alternative — Redis or Vercel KV — is the right answer for real traffic
- * and the wrong answer for a project whose whole point is that it runs with no
- * infrastructure on first clone.
+ * The alternative — Redis or any shared store — is the right answer for real
+ * traffic and the wrong answer for a project whose whole point is that it runs
+ * with no infrastructure on first clone.
  */
 
 export const WINDOW_MS = 10 * 60 * 1000;
