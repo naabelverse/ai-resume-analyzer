@@ -15,7 +15,7 @@ mid-JSON — and what happens when someone uploads a scanned photo of a printout
 a 40MB file, or a PDF renamed `.docx`. Every one of those has a designed answer,
 and the app degrades rather than breaking.
 
-**Live: <https://ai-resume-analyzer-by-naabel.up.railway.app/>** — running on
+**Live: <https://ai-resume-analyzer.naabel.com/>** — running on
 Railway. `/analyze/demo` there renders a full sample report without touching a
 provider, so the layout is visible before uploading anything.
 
