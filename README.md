@@ -93,7 +93,7 @@ drift.
 | `NEXT_PUBLIC_PERSISTENCE` | No | `session` | Must match `PERSISTENCE`. Read by the browser — see [Resume history](#resume-history-optional) for why it has to be `NEXT_PUBLIC_`. |
 | `DATABASE_URL` | Only with `db` | `file:./prisma/dev.db` | |
 | `RESEND_API_KEY` | No | — | Feedback form transport. Needed together with `FEEDBACK_EMAIL`, or `/api/feedback` refuses the send and logs which one is missing; every other route is unaffected. |
-| `FEEDBACK_EMAIL` | No | — | Where feedback is delivered. Must be the address the Resend account is registered under, since the app sends from `onboarding@resend.dev`. |
+| `FEEDBACK_EMAIL` | No | — | Where feedback is delivered. Any inbox works. The sender, `feedback@naabel.com`, is set in `lib/mail.ts` and must be on a domain verified in the Resend account that issued the key. |
 
 Only the key for the provider you actually selected is required, and only to get
 a real AI review — the app runs without one.
