@@ -21,17 +21,12 @@ import { subjectTagFor, type FeedbackSubmission } from "@/lib/feedback";
  */
 
 /**
- * Resend's shared sandbox sender, used because this account has no verified
- * domain.
- *
- * It only delivers to the address the Resend account itself is registered
- * under — which is what `FEEDBACK_EMAIL` holds, so the one route that uses it
- * works. Sending to anyone else silently requires verifying a domain at
- * https://resend.com/domains and changing this constant to an address at that
- * domain. Until then, treat this as a private mailbox with exactly one
- * recipient, not as a way to mail users.
+ * The sender. Resend refuses any domain not listed as verified at
+ * https://resend.com/domains in the account that issued the key, so verify a
+ * domain there before changing this, or every feedback message fails with a
+ * 403.
  */
-const FROM_ADDRESS = "onboarding@resend.dev";
+const FROM_ADDRESS = "Resume Analyzer <feedback@naabel.com>";
 
 let client: Resend | null = null;
 
@@ -123,7 +118,7 @@ export async function sendFeedbackEmail(
       to: env.FEEDBACK_EMAIL,
       /*
         Set only when the user gave an address, so a reply from the inbox goes
-        to them rather than to Resend's sandbox sender. Left off entirely when
+        to them rather than to FROM_ADDRESS, which has no inbox. Left off entirely when
         they did not, rather than pointed at FROM_ADDRESS — a reply-to that
         goes nowhere is worse than none, because it looks like it works.
       */

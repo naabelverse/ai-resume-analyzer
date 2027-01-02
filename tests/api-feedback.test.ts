@@ -115,14 +115,13 @@ describe("POST /api/feedback", () => {
       expect(send).toHaveBeenCalledTimes(1);
     });
 
-    it("sends from the sandbox address, to FEEDBACK_EMAIL", async () => {
+    it("sends from the verified domain, to FEEDBACK_EMAIL", async () => {
       const POST = await loadRoute();
       await POST(request(valid()));
 
       const mail = sentPayload();
-      // The account has no verified domain, so this is the only sender
-      // available — and it delivers only to the account owner's own address.
-      expect(mail.from).toBe("onboarding@resend.dev");
+      // Resend rejects a sender on any domain the account has not verified.
+      expect(mail.from).toBe("Resume Analyzer <feedback@naabel.com>");
       expect(mail.to).toBe("owner@example.com");
     });
 
@@ -152,7 +151,7 @@ describe("POST /api/feedback", () => {
     });
 
     it("omits replyTo entirely when no address was given", async () => {
-      // Not defaulted to the sandbox sender: a reply-to that goes nowhere is
+      // Not defaulted to the sender address: a reply-to that goes nowhere is
       // worse than none, because it looks like it works.
       const POST = await loadRoute();
       await POST(request(valid()));
