@@ -58,10 +58,13 @@ The three live suites spend real API credits on the selected provider; `pnpm
 test` never does. `pnpm test:eval` is the expensive one — see
 [Eval set](#eval-set).
 
+CI (`.github/workflows/ci.yml`) runs lint, the offline tests and the build on
+every push to `main` and every pull request into it, on Node 22, with no secrets.
+
 **Requires Node 22.13 or newer** (developed on 24) and pnpm. The floor is not
 `>=20`; see [Node version](#node-version) for the deploy this broke.
 
-**Stack:** Next.js 16.3 (App Router) · React 19.2 · TypeScript 5 · Tailwind
+**Stack:** Next.js 16.4 (App Router) · React 19.2 · TypeScript 5 · Tailwind
 CSS 4 · Zod 4 · Prisma 7 on SQLite (optional) · unpdf and mammoth for
 extraction · the OpenAI SDK against NVIDIA NIM, or the Anthropic SDK ·
 Resend for the feedback form · Vitest 4.
@@ -221,9 +224,29 @@ A missing key **for the provider you selected** is reported at boot, naming the
 exact variable. It is never a 500 at request time — the request path returns the
 deterministic report instead.
 
+### The default model changed on 2027-01-02
+
+| | Before | Now |
+| --- | --- | --- |
+| `AI_MODEL` default | `nvidia/nemotron-3-super-120b-a12b` | `nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| Eval set, in band | 12/12 | 11/12 |
+| Eval set, roles ranked | 4/4 | 4/4 |
+
+NVIDIA retired the old model. Calls to it return `410 Gone`, so every analysis
+fell back to the degraded report. Only the default changed: the provider code,
+prompt and schema are the same. The one eval miss is covered in
+[Eval set](#eval-set).
+
+**If you set `AI_MODEL` yourself, update it.** The variable overrides the
+default, so an older `.env.local` or Railway variable still points at the retired
+model. `/api/health` shows which model is in use, but it reports `ok` even when
+the provider rejects that model, so upload a resume to confirm the change.
+
 ### What running on an open-weight model actually cost
 
-Findings from probing the live API, not from documentation:
+Findings from probing the live API, not from documentation. They were measured
+on the old model. Of the score measurements in this file, only the eval set has
+been re-run on the new one:
 
 - **`nvext.guided_json` does not work on the hosted endpoint.** NVIDIA's own NIM
   docs recommend it, but `integrate.api.nvidia.com` rejects it with a 400 — those
@@ -636,8 +659,8 @@ craft terms, eligibility 0, working-style 0, with "Take direction from senior
 designers and revise work based on client feedback", "Fresh graduates welcome;
 internship or freelance experience counts", "Ability to take feedback without
 taking it personally" and "Contribute ideas in concept sessions" all discarded
-with no rule telling it to. Provider and model match production exactly —
-`nvidia`, `nvidia/nemotron-3-super-120b-a12b`, confirmed against `/api/health`
+with no rule telling it to. Provider and model matched production exactly at the
+time — `nvidia`, `nvidia/nemotron-3-super-120b-a12b`, confirmed against `/api/health`
 on the deployment that produced the report — so a provider difference is
 excluded rather than assumed.
 
@@ -693,9 +716,9 @@ inside tables or boxes — is absent from every number here. The score's
 ATS dimension has been exercised on documents that could not possibly fail it.
 
 **Every live call was NVIDIA.** All twenty-seven analyses ran against
-`nvidia/nemotron-3-super-120b-a12b`. The Anthropic path is covered by the
-offline suite and by the shared analysis code, but no measurement on this page
-was produced by it. The midpoint-collapse finding in particular is a fact about
+`nvidia/nemotron-3-super-120b-a12b`, since retired. The Anthropic path is
+covered by the offline suite and by the shared analysis code, but no measurement
+on this page was produced by it. The midpoint-collapse finding in particular is a fact about
 one model's behaviour under one prompt; Claude may distribute scores quite
 differently, better or worse.
 
@@ -877,9 +900,7 @@ headroom reserved against a field nobody has yet watched fail.
 **If `redFlags` starts arriving truncated, this commit is the cause.** Not a
 model change, not a prompt regression — this trade. The fix will not be a cap
 raise, because there is no room for one; it will be removing a derivable field
-from the response, and `matchPercent` is the next candidate, being
-`round(matched / (matched + missing) * 100)` and computable exactly the way
-`status` and `verdict` already are.
+from the response, the way `status`, `verdict` and `matchPercent` already went.
 
 The prediction, stated in advance as the paragraph above asks: **notes stop
 arriving cut, and the mean lands near 150-190 rather than climbing to sit on
@@ -931,7 +952,7 @@ it.
 If it is ever reopened, the trigger is not a better wording idea — eight rounds
 say wording is not the lever on this field. It is the response shape changing
 enough to free budget, the way deriving `status` bought back 26 tokens and
-`matchPercent` could buy back more. Until then the eight rounds above are the
+`matchPercent` another 19 characters. Until then the eight rounds above are the
 record, and the durable thing in them is the method rather than the field:
 instrument before tuning, read the contents and not only the counts, and say in
 advance what a change would prove — including when the answer turns out to be
@@ -1653,8 +1674,9 @@ case; `EVAL_RUNS=1` is a cheap look, not a verdict.
 
 Current result (nemotron-3.5-super-vl, 2027-01-02): **in band 11/12, roles
 ranked 4/4.** The miss is `finance/middling`, mean 71.0 against a ceiling of 70
-(runs 72, 70, 71). NVIDIA retired nemotron-3-super on 2026-10-03 and its calls
-now return 410; its last result was 12/12 and 4/4, and the notes below were
+(runs 72, 70, 71). NVIDIA has retired nemotron-3-super: its calls now return a
+410 that gives 2026-10-03 as the end of life, though the endpoint still answered
+on 2026-10-15, when its last run scored 12/12 and 4/4. The notes below were
 measured on it.
 
 Getting there took three things, each worth knowing before touching this:
@@ -1675,10 +1697,13 @@ Getting there took three things, each worth knowing before touching this:
   with no response. The suite retries those once — and only those; a schema
   failure is a measurement and is never retried away.
 
-Tightest margins: `finance/middling` (single runs 59-59, mean 59.0) and
-`backend/middling` (single runs 58-60, mean 59.3, shared with
-`quality-spread`). Those are the two to look at first if a prompt change
-turns this red.
+Tightest margins on nemotron-3-super: `finance/middling` (single runs 59-59,
+mean 59.0) and `backend/middling` (single runs 58-60, mean 59.3, shared with
+`quality-spread`). On the current model `finance/middling` sits just over its
+ceiling, so expect the suite to fail there before any prompt change, and compare
+against 11/12, not 12/12. `nursing/middling` (single runs up to 72 against 70)
+and `design/weak` (up to 48 against 44) also sit close enough to an edge to tip
+over on a bad draw.
 
 ---
 
