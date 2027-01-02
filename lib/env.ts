@@ -41,7 +41,7 @@ const optionalEmail = z.preprocess(
 const EnvSchema = z
   .object({
     AI_PROVIDER: z.enum(["nvidia", "anthropic"]).default("nvidia"),
-    AI_MODEL: z.string().min(1).default("nvidia/nemotron-3-super-120b-a12b"),
+    AI_MODEL: z.string().min(1).default("nvidia/nemotron-3.5-super-vl-120b-a12b"),
 
     /**
      * 4000, and it is a bound on a failure mode rather than room for a big
