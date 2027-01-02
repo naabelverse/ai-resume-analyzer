@@ -245,8 +245,9 @@ the provider rejects that model, so upload a resume to confirm the change.
 ### What running on an open-weight model actually cost
 
 Findings from probing the live API, not from documentation. They were measured
-on the old model. Of the score measurements in this file, only the eval set has
-been re-run on the new one:
+on the old model. Of the score measurements in this file, only the eval set and
+the quality suite have been re-run on the new one (see "Re-measured 2027-01-02"
+further down for what got worse):
 
 - **`nvext.guided_json` does not work on the hosted endpoint.** NVIDIA's own NIM
   docs recommend it, but `integrate.api.nvidia.com` rejects it with a 400 — those
@@ -1255,6 +1256,21 @@ green, `test:quality` 11/11. The filler a floor of five once forced did not
 come back — headline leakage 0/38, detail stopping at the quote 0/26 — and
 the eval set held at 12/12 in band, 4/4 ranked.
 
+**Re-measured 2027-01-02 on nemotron-3.5-super-vl: the quote-stopping is back,
+and it is not fixed.** `test:quality` came back 10/11. Scores are fine — means
+92.0 / 62.3 / 37.3, widest spread 3, nine of nine calls on the first attempt —
+and headline leakage is 0/67. The feedback is not:
+
+- **Detail stopping at the quote: 28/50 (56%)** warn/fail items, against 0/26 on
+  the old model. Over half the criticisms quote the resume and never say what to
+  change. The suite prints this number but does not assert it.
+- **The harshness check failed once.** A strong run scoring 93 had three of its
+  five items harsher than its own band, where two are allowed.
+- **`keywordMatch` was null in 2 of 12 calls that had a job description**, so
+  those reports would show no keyword section.
+
+Items per call rose to 7.4 (67/9).
+
 **The detail now stops at the quote instead, and that ships UNMEASURED.** The
 restatement is gone and a third shape took its place. On a warn item in
 production:
@@ -1673,11 +1689,13 @@ the last one in `eval-report.txt`. `EVAL_ONLY=design/strong` re-scores one
 case; `EVAL_RUNS=1` is a cheap look, not a verdict.
 
 Current result (nemotron-3.5-super-vl, 2027-01-02): **in band 11/12, roles
-ranked 4/4.** The miss is `finance/middling`, mean 71.0 against a ceiling of 70
-(runs 72, 70, 71). NVIDIA has retired nemotron-3-super: its calls now return a
-410 that gives 2026-10-03 as the end of life, though the endpoint still answered
-on 2026-10-15, when its last run scored 12/12 and 4/4. The notes below were
-measured on it.
+ranked 4/4.** The miss was `finance/middling`, mean 71.0 against a ceiling of 70
+(runs 72, 70, 71): it met nearly every requirement in the job description. Its
+resume has since been weakened slightly, still qualified, and re-scored on its
+own at 69.3 (70, 68, 70). The full set has not been re-run since. NVIDIA has
+retired nemotron-3-super: its calls now return a 410 that gives 2026-10-03 as
+the end of life, though the endpoint still answered on 2026-10-15, when its last
+run scored 12/12 and 4/4. The notes below were measured on it.
 
 Getting there took three things, each worth knowing before touching this:
 
@@ -1699,9 +1717,9 @@ Getting there took three things, each worth knowing before touching this:
 
 Tightest margins on nemotron-3-super: `finance/middling` (single runs 59-59,
 mean 59.0) and `backend/middling` (single runs 58-60, mean 59.3, shared with
-`quality-spread`). On the current model `finance/middling` sits just over its
-ceiling, so expect the suite to fail there before any prompt change, and compare
-against 11/12, not 12/12. `nursing/middling` (single runs up to 72 against 70)
+`quality-spread`). On the current model `finance/middling` sits just under its
+ceiling (mean 69.3 against 70), so a miss there is not by itself evidence that a
+prompt change did harm. `nursing/middling` (single runs up to 72 against 70)
 and `design/weak` (up to 48 against 44) also sit close enough to an edge to tip
 over on a bad draw.
 
